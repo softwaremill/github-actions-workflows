@@ -35,12 +35,12 @@ jobs:
         with:
           sbt-runner-version: ${{ inputs.sbt-runner-version }}
       - name: Restore dependencies cache
-        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@shared-deps-cache
       - name: Check MiMa # disable for major releases
         run: sbt -v mimaReportBinaryIssues
       - name: Upload dependencies cache delta
         if: ${{ !cancelled() }}
-        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@shared-deps-cache
         with:
           mode: upload-delta
           name: mima-java-${{ inputs.java-version }}

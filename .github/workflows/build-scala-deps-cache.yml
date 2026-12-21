@@ -50,7 +50,7 @@ jobs:
       with:
         sbt-runner-version: ${{ inputs.sbt-runner-version }}
     - name: Restore dependencies cache
-      uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+      uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@shared-deps-cache
     - name: Install libidn11-dev
       if: ${{ inputs.install-libidn11 }}
       run: sudo apt-get install libidn11-dev
@@ -76,7 +76,7 @@ jobs:
         path: '**/test-reports/TEST*.xml'
     - name: Upload dependencies cache delta
       if: ${{ !cancelled() }}
-      uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+      uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@shared-deps-cache
       with:
         mode: upload-delta
         name: build-java-${{ inputs.java-version }}

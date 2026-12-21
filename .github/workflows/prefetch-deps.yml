@@ -42,7 +42,7 @@ jobs:
         with:
           sbt-runner-version: ${{ inputs.sbt-runner-version }}
       - name: Restore dependencies cache
-        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@shared-deps-cache
         with:
           add-prefetched: false
       - name: Download dependencies
@@ -53,7 +53,7 @@ jobs:
           UPDATE_COMMAND: ${{ inputs.update-command }}
         run: sbt -v "$UPDATE_COMMAND ; shutdown"
       - name: Upload dependencies cache delta
-        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@shared-deps-cache
         with:
           mode: upload-delta
           name: prefetch
