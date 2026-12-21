@@ -43,7 +43,7 @@ jobs:
           distribution: 'temurin'
           java-version: ${{ inputs.java-version }}
           cache: 'sbt'
-      - uses: sbt/setup-sbt@ce95da69b39609ea153bad087708da5f37366897 # v1, specifically v1.5.10
+      - uses: sbt/setup-sbt@9491e4c02f17d1c7117b88ca1d882a6eb61c1895 # v1, specifically v1.6.1
         with:
           sbt-runner-version: ${{ inputs.sbt-runner-version }}
       - name: Launch Scala Steward
