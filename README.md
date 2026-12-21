@@ -9,7 +9,8 @@ If you use a workflow from this repository, please add its usage to the correspo
 
 1. All Workflows [have to be located](https://docs.github.com/en/actions/sharing-automations/reusing-workflows#creating-a-reusable-workflow)
    in the `.github/worksflows` path, otherwise GitHub Actions won't be able to use them.
-2. Actions and Workflows differ in GitHub Actions. This repository contains only Workflows.
+2. Actions and Workflows differ in GitHub Actions. This repository contains Workflows, and one Action used by them
+   (the [dependencies cache](#dependencies-cache)).
 
    - [Action](https://docs.github.com/en/actions/about-github-actions/understanding-github-actions#actions) is a
      self-contained piece of code written e.g. in JS.
@@ -42,6 +43,8 @@ If you use a workflow from this repository, please add its usage to the correspo
 5. [Mima](#mima)
 6. [Build Scala](#build-scala)
 7. [Test Report](#test-report)
+8. [Dependencies cache](#dependencies-cache): Prefetch Dependencies, Save Dependencies Cache, and variants of Build
+   Scala, Mima and Publish Release
 
 ## List of org-wide workflows
 
@@ -200,6 +203,120 @@ This workflow is responsible for generating test reports.
     uses: softwaremill/github-actions-workflows/.github/workflows/test-report.yml@main
 ```
 
+## Dependencies cache
+
+A dependencies (sbt, coursier) cache shared by all jobs of a CI workflow. Compared to `setup-java`'s `cache: 'sbt'`,
+used by the workflows above:
+
+- a dependency update doesn't invalidate the cache: only the new dependencies are downloaded, by one job (instead of
+  every job in parallel, which Maven Central rate-limits with HTTP 429s);
+- the cache is saved only on the default branch, so other branches' entries don't evict it (each repository has 10GB).
+
+Requests to Maven Central are sent with a user agent naming the repository, so that Maven Central can identify them
+(instead of the user agent shared by all coursier users). It's set in `_JAVA_OPTIONS`, which replaces the project's own
+value, and makes each JVM print `Picked up _JAVA_OPTIONS: ...` to stderr.
+
+### How it works
+
+The cache is a GitHub Actions cache entry, saved only on the default branch. Each CI run:
+
+1. `prefetch-deps` restores the latest cache, runs `sbt update`, and uploads the files it downloaded as the
+   `deps-delta-prefetch` artifact (on all branches);
+2. the other jobs restore the latest cache plus that artifact; on the default branch, they also upload the files they
+   downloaded on their own (e.g. MiMa's previous versions) as `deps-delta-<name>` artifacts;
+3. on the default branch, `save-deps-cache` adds all `deps-delta-*` artifacts to the latest cache, and saves it as a
+   new entry. It does nothing if no job downloaded anything.
+
+Only `save-deps-cache` saves: an entry saved by a single job would hold only that job's downloads, and entries can't be
+merged.
+
+Files are never removed from the cache, so it grows with every dependency update. To start it from scratch (e.g.
+when restoring takes long), delete the repository's caches: `gh cache delete --all --repo <owner>/<repo>`.
+
+The `-deps-cache` workflows are copies of the workflows above: change both when changing one.
+
+### Usage
+
+Use the `-deps-cache` variants of the workflows (with the same inputs as [Build Scala](#build-scala),
+[Mima](#mima) and [Publish Release](#publish-release)), and add the `prefetch-deps` and `save-deps-cache` jobs:
+
+```yaml
+  prefetch-deps:
+    uses: softwaremill/github-actions-workflows/.github/workflows/prefetch-deps.yml@main
+    with:
+      java-opts: '-Xmx4G'
+      sttp-native: 1
+
+  build:
+    needs: [prefetch-deps]
+    uses: softwaremill/github-actions-workflows/.github/workflows/build-scala-deps-cache.yml@main
+    with:
+      java-opts: '-Xmx4G'
+      sttp-native: 1
+
+  mima:
+    needs: [prefetch-deps]
+    uses: softwaremill/github-actions-workflows/.github/workflows/mima-deps-cache.yml@main
+    with:
+      java-opts: '-Xmx4G'
+
+  save-deps-cache:
+    # all jobs that use the cache, so that their downloads are saved
+    needs: [build, mima]
+    # also when a job failed
+    if: ${{ !cancelled() }}
+    uses: softwaremill/github-actions-workflows/.github/workflows/save-deps-cache.yml@main
+
+  # only reads the cache, so it's not in save-deps-cache's needs
+  publish:
+    uses: softwaremill/github-actions-workflows/.github/workflows/publish-release-deps-cache.yml@main
+    # ...
+```
+
+`prefetch-deps` must run whenever any job which needs it runs (so its `if` is the OR of their conditions, or none):
+otherwise, these jobs are skipped. For the same reason, a failure in its setup skips them (a failed download doesn't).
+Give it the same `sttp-native` as these jobs; if they cross-build (`+compile`, `+test`), set
+`update-command: '+update'`. A job that doesn't depend on `prefetch-deps` still works, but may download dependencies
+itself.
+
+Only CI runs on the default branch update the cache. Merges made with the default `GITHUB_TOKEN` don't start
+workflows, so without a token for [Auto Merge](#auto-merge) (`github-token: ${{ secrets.SOFTWAREMILL_CI_PR_TOKEN }}`),
+Scala Steward's merges never update the cache.
+
+#### List of input params of Prefetch Dependencies
+
+| Name               | Description                                                                     | Required | Default  | Example   |
+|--------------------|---------------------------------------------------------------------------------|----------|----------|-----------|
+| java-version       | Java version used in the workflow                                               | No       | '17'     | '21'      |
+| java-opts          | Java options used in the workflow                                               | No       | ""       | "-Xmx4G"  |
+| sbt-runner-version | Version of the sbt runner                                                       | No       | "2.0.10" | "1.12.0"  |
+| sttp-native        | Flag indicating if the sttp-native should be included in the aggregate projects | No       | 0        | 1         |
+| update-command     | sbt command which downloads the dependencies of all projects                    | No       | "update" | "+update" |
+
+### Usage in your own jobs
+
+Jobs which aren't defined by the workflows above can use the cache directly, through the
+[deps-cache action](./.github/actions/deps-cache/action.yml). Such a job should depend on `prefetch-deps`, and be
+listed in the `needs` of `save-deps-cache`:
+
+```yaml
+  ci:
+    needs: [prefetch-deps]
+    # ...
+    steps:
+      # ... checkout, setup-java (without `cache: 'sbt'`), setup-sbt
+      - name: Restore dependencies cache
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+      # ... build steps
+      - name: Upload dependencies cache delta
+        if: ${{ !cancelled() }}
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        with:
+          mode: upload-delta
+          # unique within the run
+          name: ci-${{ matrix.scala-version }}-${{ matrix.java }}
+```
+
 ## [Dependabot Cooldown](./.github/workflows/dependabot-cooldown.yml)
 
 A central, self-maintaining job that lives and runs in this repository and patches Dependabot configs across the org.
@@ -260,7 +377,9 @@ If a discovered repository has no `.github/dependabot.yml` (or `.yaml`), that ma
 
 | action                                                                                              | version | description                                                            |
 |-----------------------------------------------------------------------------------------------------|---------|------------------------------------------------------------------------|
+| [actions/cache](https://github.com/actions/cache)                                                   | v6      | restores and saves the dependencies cache                              |
 | [actions/checkout](https://github.com/actions/checkout)                                             | v4      | checks-out your repository under $GITHUB_WORKSPACE                     |
+| [actions/download-artifact](https://github.com/actions/download-artifact)                           | v8      | downloads artifacts uploaded by other jobs of the workflow run         |
 | [actions/setup-java](https://github.com/actions/setup-java)                                         | v4      | downloads Java, configures runners, caches dependencies                |
 | [actions/upload-artifact](https://github.com/actions/upload-artifact)                               | v4      | uploads artifacts from the workflow's workspace to be downloaded later |
 | [dorny/test-reporter](https://github.com/dorny/test-reporter)                                       | v2      | generates test reports and uploads them as workflow artifacts.         |

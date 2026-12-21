@@ -1,0 +1,67 @@
+name: Publish release
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        required: false
+        type: string
+        default: "17"
+      java-opts:
+        required: false
+        type: string
+        default: ""
+      sbt-runner-version:
+        required: false
+        type: string
+        default: "2.0.10"
+      sttp-native:
+        required: false
+        type: number
+        default: 0
+
+jobs:
+  publish:
+    name: Publish release
+    runs-on: ubuntu-24.04
+    env:
+      JAVA_OPTS: ${{inputs.java-opts}}
+      STTP_NATIVE: ${{inputs.sttp-native}}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: ${{inputs.java-version}}
+      - uses: sbt/setup-sbt@ce95da69b39609ea153bad087708da5f37366897 # v1, specifically v1.5.10
+        with:
+          sbt-runner-version: ${{ inputs.sbt-runner-version }}
+      - name: Restore dependencies cache
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+      - name: Compile
+        run: sbt "compile ; shutdown"
+      - name: Publish artifacts
+        run: sbt ci-release
+        env:
+          PGP_PASSPHRASE: ${{ secrets.PGP_PASSPHRASE }}
+          PGP_SECRET: ${{ secrets.PGP_SECRET }}
+          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+      - name: Extract version from commit message
+        run: |
+          version=${GITHUB_REF/refs\/tags\/v/}
+          echo "VERSION=$version" >> $GITHUB_ENV
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+      - name: Publish release notes
+        uses: release-drafter/release-drafter@b1476f6e6eb133afa41ed8589daba6dc69b4d3f5 # v6, specifically v6.1.0
+        with:
+          config-name: release-drafter.yml
+          publish: true
+          name: "v${{ env.VERSION }}"
+          tag: "v${{ env.VERSION }}"
+          version: "v${{ env.VERSION }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

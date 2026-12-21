@@ -1,0 +1,60 @@
+name: Prefetch dependencies
+
+on:
+  workflow_call:
+    inputs:
+      java-version:
+        required: false
+        type: string
+        default: "17"
+      java-opts:
+        required: false
+        type: string
+        default: ""
+      sbt-runner-version:
+        required: false
+        type: string
+        default: "2.0.10"
+      sttp-native:
+        required: false
+        type: number
+        default: 0
+      update-command:
+        required: false
+        type: string
+        default: "update"
+
+jobs:
+  prefetch-deps:
+    runs-on: ubuntu-24.04
+    env:
+      JAVA_OPTS: ${{ inputs.java-opts }}
+      STTP_NATIVE: ${{ inputs.sttp-native }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java-version }}
+      - uses: sbt/setup-sbt@ce95da69b39609ea153bad087708da5f37366897 # v1, specifically v1.5.10
+        with:
+          sbt-runner-version: ${{ inputs.sbt-runner-version }}
+      - name: Restore dependencies cache
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        with:
+          add-prefetched: false
+      - name: Download dependencies
+        # if the download fails (e.g. Maven Central's rate limiting), the other jobs download what's missing on their own
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          UPDATE_COMMAND: ${{ inputs.update-command }}
+        run: sbt -v "$UPDATE_COMMAND ; shutdown"
+      - name: Upload dependencies cache delta
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        with:
+          mode: upload-delta
+          name: prefetch
+          all-branches: true
