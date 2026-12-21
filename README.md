@@ -317,6 +317,10 @@ listed in the `needs` of `save-deps-cache`:
           name: ci-${{ matrix.scala-version }}-${{ matrix.java }}
 ```
 
+A project can also define its own `prefetch-deps` job (e.g. to set environment variables which include all projects),
+based on [prefetch-deps.yml](./.github/workflows/prefetch-deps.yml). It must keep `disk-cache: false` in `setup-sbt`:
+otherwise, `update` can be answered from sbt 2's disk cache, without downloading the dependencies.
+
 ## [Dependabot Cooldown](./.github/workflows/dependabot-cooldown.yml)
 
 A central, self-maintaining job that lives and runs in this repository and patches Dependabot configs across the org.
