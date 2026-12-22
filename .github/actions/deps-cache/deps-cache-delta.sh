@@ -3,6 +3,7 @@
 # the cache saved on the default branch.
 #   deps-cache-delta.sh snapshot           records the files currently in the cache directories
 #   deps-cache-delta.sh collect <archive>  archives the files added since the snapshot; creates no archive if none
+#   deps-cache-delta.sh apply <dir>        adds the files from the archives in <dir> (if any) to the cache directories
 set -euo pipefail
 
 snapshot="$RUNNER_TEMP/deps-cache-files.txt"
@@ -39,6 +40,10 @@ case "$1" in
     else
       echo "No new files"
     fi
+    ;;
+  apply)
+    shopt -s nullglob
+    for f in "$2"/*.tar; do tar -C "$HOME" -xf "$f"; done
     ;;
   *)
     echo "Unknown command: $1" >&2

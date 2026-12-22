@@ -1,0 +1,15 @@
+name: Maven Central user agent
+description: >
+  Makes sbt, coursier and scala-cli in the next steps send a user agent naming the repository, so that Maven Central can
+  identify the requests (https://central.sonatype.org/faq/429-tooling-provider/). Use after setup-sbt.
+runs:
+  using: composite
+  steps:
+  - name: Set the user agent
+    shell: bash
+    # _JAVA_OPTIONS reaches every JVM, incl. a nested sbt; unlike JAVA_TOOL_OPTIONS, the sbt runner doesn't split it on
+    # spaces. The suffix names the tool. Set after setup-sbt: JVMs print it in `java -version`, which setup-sbt uses for
+    # its cache key.
+    run: |
+      agent="${GITHUB_REPOSITORY#*/}-ci/1.0 (+https://github.com/$GITHUB_REPOSITORY; ci)"
+      echo "_JAVA_OPTIONS='-Dsbt.http.agent=$agent sbt' '-Dcoursier.http.agent=$agent scala-cli'" >> "$GITHUB_ENV"
