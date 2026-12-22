@@ -221,7 +221,9 @@ value, and makes each JVM print `Picked up _JAVA_OPTIONS: ...` to stderr.
 The cache is a GitHub Actions cache entry, saved only on the default branch. Each CI run:
 
 1. `prefetch-deps` restores the latest cache, runs `sbt update`, and uploads the files it downloaded as the
-   `deps-delta-prefetch` artifact (on all branches);
+   `deps-delta-prefetch` artifact (on all branches). For sbt 2 builds, `update` also downloads the Scala 2.12 compiler
+   bridge sources, using the [prefetch-compiler-bridges](./.github/actions/prefetch-compiler-bridges/action.yml)
+   action: otherwise, all 2.12 jobs download them at once, when compiling;
 2. the other jobs restore the latest cache plus that artifact; on the default branch, they also upload the files they
    downloaded on their own (e.g. MiMa's previous versions) as `deps-delta-<name>` artifacts;
 3. on the default branch, `save-deps-cache` adds all `deps-delta-*` artifacts to the latest cache, and saves it as a
@@ -320,6 +322,7 @@ listed in the `needs` of `save-deps-cache`:
 A project can also define its own `prefetch-deps` job (e.g. to set environment variables which include all projects),
 based on [prefetch-deps.yml](./.github/workflows/prefetch-deps.yml). It must keep `disk-cache: false` in `setup-sbt`:
 otherwise, `update` can be answered from sbt 2's disk cache, without downloading the dependencies.
+It should also keep the `prefetch-compiler-bridges` step.
 
 ## [Dependabot Cooldown](./.github/workflows/dependabot-cooldown.yml)
 
