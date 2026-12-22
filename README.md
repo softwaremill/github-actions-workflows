@@ -138,11 +138,12 @@ It uses multiple secrets so clause `secrets: inherit` has to be added to the wor
 
 #### List of input params
 
-| Name         | Description                                                                     | Required | Default | Example                             |
-|--------------|---------------------------------------------------------------------------------|----------|---------|-------------------------------------|
-| java-version | Java version used in the workflow                                               | No       | '17'    | '21'                                |
-| java-opts    | Java options used in the workflow                                               | No       | ""      | "-Xmx3000M -Dsbt.task.timings=true" |
-| sttp-native  | Flag indicating if the sttp-native should be included in the aggregate projects | No       | 0       | 1                                   |
+| Name               | Description                                                                     | Required | Default  | Example                             |
+|--------------------|---------------------------------------------------------------------------------|----------|----------|-------------------------------------|
+| java-version       | Java version used in the workflow                                               | No       | '17'     | '21'                                |
+| java-opts          | Java options used in the workflow                                               | No       | ""       | "-Xmx3000M -Dsbt.task.timings=true" |
+| sbt-runner-version | Version of the sbt runner                                                       | No       | "2.0.10" | "1.12.0"                            |
+| sttp-native        | Flag indicating if the sttp-native should be included in the aggregate projects | No       | 0        | 1                                   |
 
 ## [Mima](./.github/workflows/mima.yml)
 
@@ -160,11 +161,12 @@ This workflow is responsible for running MiMa (binary compatibility checker).
 
 #### List of input params
 
-| Name            | Description                       | Required | Default | Example                             |
-|-----------------|-----------------------------------|----------|---------|-------------------------------------|
-| java-version    | Java version used in the workflow | No       | '17'    | '21'                                |
-| java-opts       | Java options used in the workflow | No       | ""      | "-Xmx3000M -Dsbt.task.timings=true" |
-| timeout-minutes | Timeout of the job, in minutes    | No       | 30      | 60                                  |
+| Name               | Description                       | Required | Default  | Example                             |
+|--------------------|-----------------------------------|----------|----------|-------------------------------------|
+| java-version       | Java version used in the workflow | No       | '17'     | '21'                                |
+| java-opts          | Java options used in the workflow | No       | ""       | "-Xmx3000M -Dsbt.task.timings=true" |
+| sbt-runner-version | Version of the sbt runner         | No       | "2.0.10" | "1.12.0"                            |
+| timeout-minutes    | Timeout of the job, in minutes    | No       | 30       | 60                                  |
 
 ## [Build Scala](./.github/workflows/build-scala.yml)
 
@@ -184,15 +186,16 @@ This workflow is responsible for building Scala projects.
 
 #### List of input params
 
-| Name                  | Description                                                                     | Required | Default | Example                             |
-|-----------------------|---------------------------------------------------------------------------------|----------|---------|-------------------------------------|
-| java-version          | Java version used in the workflow                                               | No       | '17'    | '21'                                |
-| java-opts             | Java options used in the workflow                                               | No       | ""      | "-Xmx3000M -Dsbt.task.timings=true" |
-| sttp-native           | Flag indicating if the sttp-native should be included in the aggregate projects | No       | 0       | 1                                   |
-| install-libidn11      | Flag indicating if the libidn11 library should be installed                     | No       | false   | true                                |
-| install-libidn2       | Flag indicating if the libidn2 library should be installed                      | No       | false   | true                                |
-| compile-documentation | Flag indicating if the project documentation should be compiled                 | No       | false   | true                                |
-| timeout-minutes       | Timeout of the job, in minutes                                                  | No       | 60      | 120                                 |
+| Name                  | Description                                                                     | Required | Default  | Example                             |
+|-----------------------|---------------------------------------------------------------------------------|----------|----------|-------------------------------------|
+| java-version          | Java version used in the workflow                                               | No       | '17'     | '21'                                |
+| java-opts             | Java options used in the workflow                                               | No       | ""       | "-Xmx3000M -Dsbt.task.timings=true" |
+| sbt-runner-version    | Version of the sbt runner                                                       | No       | "2.0.10" | "1.12.0"                            |
+| sttp-native           | Flag indicating if the sttp-native should be included in the aggregate projects | No       | 0        | 1                                   |
+| install-libidn11      | Flag indicating if the libidn11 library should be installed                     | No       | false    | true                                |
+| install-libidn2       | Flag indicating if the libidn2 library should be installed                      | No       | false    | true                                |
+| compile-documentation | Flag indicating if the project documentation should be compiled                 | No       | false    | true                                |
+| timeout-minutes       | Timeout of the job, in minutes                                                  | No       | 60       | 120                                 |
 
 ## [Test Report](./.github/workflows/test-report.yml)
 
@@ -215,8 +218,10 @@ used by the workflows above:
 - the cache is saved only on the default branch, so other branches' entries don't evict it (each repository has 10GB).
 
 Requests to Maven Central are sent with a user agent naming the repository, so that Maven Central can identify them
-(instead of the user agent shared by all coursier users). It's set in `_JAVA_OPTIONS`, which replaces the project's own
-value, and makes each JVM print `Picked up _JAVA_OPTIONS: ...` to stderr.
+(instead of the user agent shared by all coursier users). It's set by the
+[maven-central-user-agent](./.github/actions/maven-central-user-agent/action.yml) action (which jobs without the cache
+can use as well) in `_JAVA_OPTIONS`, which replaces the project's own value, and makes each JVM print
+`Picked up _JAVA_OPTIONS: ...` to stderr.
 
 ### How it works
 
