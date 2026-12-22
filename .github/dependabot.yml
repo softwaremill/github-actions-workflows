@@ -6,5 +6,8 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    labels:
+      - "dependency"
+      - "automerge"
     cooldown:
       default-days: 3

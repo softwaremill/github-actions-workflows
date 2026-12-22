@@ -29,14 +29,14 @@ jobs:
       STTP_NATIVE: ${{inputs.sttp-native}}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: ${{inputs.java-version}}
           cache: 'sbt'
-      - uses: sbt/setup-sbt@ce95da69b39609ea153bad087708da5f37366897 # v1, specifically v1.5.10
+      - uses: sbt/setup-sbt@9491e4c02f17d1c7117b88ca1d882a6eb61c1895 # v1, specifically v1.6.1
         with:
           sbt-runner-version: ${{ inputs.sbt-runner-version }}
       - name: Compile
@@ -55,7 +55,7 @@ jobs:
         env:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
       - name: Publish release notes
-        uses: release-drafter/release-drafter@b1476f6e6eb133afa41ed8589daba6dc69b4d3f5 # v6, specifically v6.1.0
+        uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8, specifically v8.0.0
         with:
           config-name: release-drafter.yml
           publish: true

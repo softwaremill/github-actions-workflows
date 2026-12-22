@@ -9,10 +9,10 @@ jobs:
     name: Attach labels
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
       - name: Launch labeler
-        uses: srvaroa/labeler@b4493338d7929ddc4ffc95fadf6f28c73bae2e90 # master at the time of pinning
+        uses: srvaroa/labeler@bf262763a8a8e191f5847873aecc0f29df84f957 # v1, specifically v1.14.0
         env:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"

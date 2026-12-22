@@ -387,13 +387,14 @@ If a discovered repository has no `.github/dependabot.yml` (or `.yaml`), that ma
 | action                                                                                              | version | description                                                            |
 |-----------------------------------------------------------------------------------------------------|---------|------------------------------------------------------------------------|
 | [actions/cache](https://github.com/actions/cache)                                                   | v6      | restores and saves the dependencies cache                              |
-| [actions/checkout](https://github.com/actions/checkout)                                             | v4      | checks-out your repository under $GITHUB_WORKSPACE                     |
+| [actions/checkout](https://github.com/actions/checkout)                                             | v7      | checks-out your repository under $GITHUB_WORKSPACE                     |
+| [actions/create-github-app-token](https://github.com/actions/create-github-app-token)               | v3      | creates GitHub App tokens for the Dependabot cooldown workflow         |
 | [actions/download-artifact](https://github.com/actions/download-artifact)                           | v8      | downloads artifacts uploaded by other jobs of the workflow run         |
-| [actions/setup-java](https://github.com/actions/setup-java)                                         | v4      | downloads Java, configures runners, caches dependencies                |
-| [actions/upload-artifact](https://github.com/actions/upload-artifact)                               | v4      | uploads artifacts from the workflow's workspace to be downloaded later |
-| [dorny/test-reporter](https://github.com/dorny/test-reporter)                                       | v2      | generates test reports and uploads them as workflow artifacts.         |
+| [actions/setup-java](https://github.com/actions/setup-java)                                         | v6      | downloads Java, configures runners, caches dependencies                |
+| [actions/upload-artifact](https://github.com/actions/upload-artifact)                               | v7      | uploads artifacts from the workflow's workspace to be downloaded later |
+| [dorny/test-reporter](https://github.com/dorny/test-reporter)                                       | v3      | generates test reports and uploads them as workflow artifacts.         |
 | [pascalgn/automerge-action](https://github.com/pascalgn/automerge-action)                           | v0.16.4 | automatically merges PRs with `automerge` label                        |
-| [release-drafter/release-drafter](https://github.com/release-drafter/release-drafter)               | v6      | drafts release notes based on merged pull requests                     |
+| [release-drafter/release-drafter](https://github.com/release-drafter/release-drafter)               | v8      | drafts release notes based on merged pull requests                     |
 | [sbt/setup-sbt](https://github.com/sbt/setup-sbt)                                                   | v1      | enables `sbt` runner                                                   |
 | [scala-steward-org/scala-steward-action](https://github.com/scala-steward-org/scala-steward-action) | v2      | automates dependency updates for Scala projects                        |
-| [srvaroa/labeler](https://github.com/srvaroa/labeler)                                               | master  | manages labels for both Pull Requests and Issues                       | 
+| [srvaroa/labeler](https://github.com/srvaroa/labeler)                                               | v1      | manages labels for both Pull Requests and Issues                       | 
