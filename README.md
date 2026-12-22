@@ -289,13 +289,14 @@ Scala Steward's merges never update the cache.
 
 #### List of input params of Prefetch Dependencies
 
-| Name               | Description                                                                     | Required | Default  | Example   |
-|--------------------|---------------------------------------------------------------------------------|----------|----------|-----------|
-| java-version       | Java version used in the workflow                                               | No       | '17'     | '21'      |
-| java-opts          | Java options used in the workflow                                               | No       | ""       | "-Xmx4G"  |
-| sbt-runner-version | Version of the sbt runner                                                       | No       | "2.0.10" | "1.12.0"  |
-| sttp-native        | Flag indicating if the sttp-native should be included in the aggregate projects | No       | 0        | 1         |
-| update-command     | sbt command which downloads the dependencies of all projects                    | No       | "update" | "+update" |
+| Name               | Description                                                                     | Required | Default  | Example      |
+|--------------------|---------------------------------------------------------------------------------|----------|----------|--------------|
+| java-version       | Java version used in the workflow                                               | No       | '17'     | '21'         |
+| java-opts          | Java options used in the workflow                                               | No       | ""       | "-Xmx4G"     |
+| sbt-runner-version | Version of the sbt runner                                                       | No       | "2.0.10" | "1.12.0"     |
+| sttp-native        | Flag indicating if the sttp-native should be included in the aggregate projects | No       | 0        | 1            |
+| update-command     | sbt command which downloads the dependencies of all projects                    | No       | "update" | "+update"    |
+| env                | Environment variables for sbt, as KEY=VALUE lines                               | No       | ""       | "WITH_ZIO=1" |
 
 ### Usage in your own jobs
 
@@ -321,10 +322,9 @@ listed in the `needs` of `save-deps-cache`:
           name: ci-${{ matrix.scala-version }}-${{ matrix.java }}
 ```
 
-A project can also define its own `prefetch-deps` job (e.g. to set environment variables which include all projects),
-based on [prefetch-deps.yml](./.github/workflows/prefetch-deps.yml). It must keep `disk-cache: false` in `setup-sbt`:
-otherwise, `update` can be answered from sbt 2's disk cache, without downloading the dependencies.
-It should also keep the `prefetch-compiler-bridges` step.
+A project can also define its own `prefetch-deps` job, based on [prefetch-deps.yml](./.github/workflows/prefetch-deps.yml).
+It must keep `disk-cache: false` in `setup-sbt` (otherwise, `update` can be answered from sbt 2's disk cache, without
+downloading the dependencies), and the `prefetch-compiler-bridges` step.
 
 ## [Dependabot Cooldown](./.github/workflows/dependabot-cooldown.yml)
 

@@ -23,6 +23,11 @@ on:
         required: false
         type: string
         default: "update"
+      env:
+        description: "Environment variables for sbt, as KEY=VALUE lines"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   prefetch-deps:
@@ -49,6 +54,11 @@ jobs:
           add-prefetched: false
       - name: Prefetch compiler bridges
         uses: softwaremill/github-actions-workflows/.github/actions/prefetch-compiler-bridges@main
+      - name: Set environment variables
+        if: ${{ inputs.env != '' }}
+        env:
+          VARS: ${{ inputs.env }}
+        run: echo "$VARS" >> "$GITHUB_ENV"
       - name: Download dependencies
         # if the download fails (e.g. Maven Central's rate limiting), the other jobs download what's missing on their own
         continue-on-error: true
