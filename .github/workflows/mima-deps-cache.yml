@@ -15,10 +15,15 @@ on:
         required: false
         type: string
         default: "2.0.10"
+      timeout-minutes:
+        required: false
+        type: number
+        default: 30
 
 jobs:
   mima:
     runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     env:
       JAVA_OPTS: ${{ inputs.java-opts }}
     steps:

@@ -160,10 +160,11 @@ This workflow is responsible for running MiMa (binary compatibility checker).
 
 #### List of input params
 
-| Name         | Description                       | Required | Default | Example                             |
-|--------------|-----------------------------------|----------|---------|-------------------------------------|
-| java-version | Java version used in the workflow | No       | '17'    | '21'                                |
-| java-opts    | Java options used in the workflow | No       | ""      | "-Xmx3000M -Dsbt.task.timings=true" |
+| Name            | Description                       | Required | Default | Example                             |
+|-----------------|-----------------------------------|----------|---------|-------------------------------------|
+| java-version    | Java version used in the workflow | No       | '17'    | '21'                                |
+| java-opts       | Java options used in the workflow | No       | ""      | "-Xmx3000M -Dsbt.task.timings=true" |
+| timeout-minutes | Timeout of the job, in minutes    | No       | 30      | 60                                  |
 
 ## [Build Scala](./.github/workflows/build-scala.yml)
 
@@ -191,6 +192,7 @@ This workflow is responsible for building Scala projects.
 | install-libidn11      | Flag indicating if the libidn11 library should be installed                     | No       | false   | true                                |
 | install-libidn2       | Flag indicating if the libidn2 library should be installed                      | No       | false   | true                                |
 | compile-documentation | Flag indicating if the project documentation should be compiled                 | No       | false   | true                                |
+| timeout-minutes       | Timeout of the job, in minutes                                                  | No       | 60      | 120                                 |
 
 ## [Test Report](./.github/workflows/test-report.yml)
 

@@ -31,10 +31,15 @@ on:
         required: false
         type: boolean
         default: false
+      timeout-minutes:
+        required: false
+        type: number
+        default: 60
 
 jobs:
   ci:
     runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     env:
       JAVA_OPTS: ${{ inputs.java-opts }}
       STTP_NATIVE: ${{inputs.sttp-native}}
