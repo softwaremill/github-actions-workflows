@@ -82,7 +82,7 @@ runs:
   - name: Set the user agent
     if: inputs.mode == 'restore'
     # a relative path would resolve against the caller's repository
-    uses: softwaremill/github-actions-workflows/.github/actions/maven-central-user-agent@main
+    uses: softwaremill/github-actions-workflows/.github/actions/maven-central-user-agent@deps-cache-structure
   - name: Record the restored files
     if: inputs.mode == 'restore'
     shell: bash

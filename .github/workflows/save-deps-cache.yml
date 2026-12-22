@@ -9,6 +9,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Save dependencies cache
-        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@deps-cache-structure
         with:
           mode: save

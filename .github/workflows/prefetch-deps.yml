@@ -49,11 +49,11 @@ jobs:
           # with sbt 2's disk cache, `update` can be a cache hit, which doesn't download the dependencies
           disk-cache: false
       - name: Restore dependencies cache
-        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@deps-cache-structure
         with:
           add-prefetched: false
       - name: Prefetch compiler bridges
-        uses: softwaremill/github-actions-workflows/.github/actions/prefetch-compiler-bridges@main
+        uses: softwaremill/github-actions-workflows/.github/actions/prefetch-compiler-bridges@deps-cache-structure
       - name: Set environment variables
         if: ${{ inputs.env != '' }}
         env:
@@ -67,7 +67,7 @@ jobs:
           UPDATE_COMMAND: ${{ inputs.update-command }}
         run: sbt -v "$UPDATE_COMMAND ; shutdown"
       - name: Upload dependencies cache delta
-        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@deps-cache-structure
         with:
           mode: upload-delta
           name: prefetch

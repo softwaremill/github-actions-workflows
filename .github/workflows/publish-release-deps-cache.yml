@@ -39,7 +39,7 @@ jobs:
         with:
           sbt-runner-version: ${{ inputs.sbt-runner-version }}
       - name: Restore dependencies cache
-        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@main
+        uses: softwaremill/github-actions-workflows/.github/actions/deps-cache@deps-cache-structure
       - name: Compile
         run: sbt "compile ; shutdown"
       - name: Publish artifacts
