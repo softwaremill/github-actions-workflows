@@ -331,6 +331,20 @@ A project can also define its own `prefetch-deps` job, based on [prefetch-deps.y
 It must keep `disk-cache: false` in `setup-sbt` (otherwise, `update` can be answered from sbt 2's disk cache, without
 downloading the dependencies), and the `prefetch-compiler-bridges` step.
 
+## [Install scala-cli](./.github/actions/install-scala-cli/action.yml)
+
+An action which installs the scala-cli launcher from GitHub releases. Use it instead of `VirtusLab/scala-cli-setup`,
+which resolves scala-cli from Maven Central, and fails when it's rate-limited.
+
+```yaml
+      - uses: softwaremill/github-actions-workflows/.github/actions/install-scala-cli@main
+        with:
+          version: '1.20.0' # optional
+```
+
+scala-cli still downloads the Scala compiler and the scripts' dependencies from Maven Central; use the
+[dependencies cache](#dependencies-cache) to cache them.
+
 ## [Dependabot Cooldown](./.github/workflows/dependabot-cooldown.yml)
 
 A central, self-maintaining job that lives and runs in this repository and patches Dependabot configs across the org.

@@ -1,0 +1,31 @@
+name: Install scala-cli
+description: >
+  Installs the scala-cli launcher from GitHub releases. Unlike VirtusLab/scala-cli-setup, doesn't resolve anything from
+  Maven Central (which rate-limits CI runners), and doesn't change JAVA_HOME.
+inputs:
+  version:
+    description: scala-cli version
+    default: '1.20.0'
+runs:
+  using: composite
+  steps:
+  - name: Install scala-cli
+    shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+    run: |
+      case "$RUNNER_OS-$RUNNER_ARCH" in
+        Linux-X64) platform=x86_64-pc-linux ;;
+        Linux-ARM64) platform=aarch64-pc-linux ;;
+        macOS-X64) platform=x86_64-apple-darwin ;;
+        macOS-ARM64) platform=aarch64-apple-darwin ;;
+        *) echo "Unsupported runner: $RUNNER_OS-$RUNNER_ARCH" >&2; exit 1 ;;
+      esac
+      dir="$RUNNER_TEMP/scala-cli"
+      mkdir -p "$dir"
+      curl -fsSL --retry 3 "https://github.com/VirtusLab/scala-cli/releases/download/v$VERSION/scala-cli-$platform.gz" \
+        | gzip -d > "$dir/scala-cli"
+      chmod +x "$dir/scala-cli"
+      echo "$dir" >> "$GITHUB_PATH"
+      # --offline: skips checking GitHub for a newer version
+      "$dir/scala-cli" version --offline
