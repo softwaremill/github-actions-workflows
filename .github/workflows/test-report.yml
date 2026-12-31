@@ -9,7 +9,7 @@ jobs:
     # If the workflow run was skipped or cancelled this action would fail, generating a test report is unnecessary.
     if: ${{ github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure' }}
     steps:
-      - uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3, specifically v3.3.1
+      - uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3, specifically v3.3.3
         with:
           artifact: '/tests-results(.*)/'
           name: 'Test report for $1'
